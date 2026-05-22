@@ -202,8 +202,12 @@ class EventDetector:
 
         filepath = os.path.join(self.events_dir, f"{date_str}.json")
         try:
-            with open(filepath, "w", encoding="utf-8") as f:
+            tmp_path = filepath + ".tmp"
+            with open(tmp_path, "w", encoding="utf-8") as f:
                 json.dump(self._events_today, f, ensure_ascii=False, indent=2)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp_path, filepath)
         except Exception as e:
             self.logger.error(f"写入事件失败: {e}")
 

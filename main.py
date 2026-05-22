@@ -129,9 +129,9 @@ class HomeGuardController:
         report_hour = sched.get('daily_report_hour', 23)
         report_minute = sched.get('daily_report_minute', 50)
 
-        # 触发窗口：目标分钟 ±5 分钟内，且距上次生成超过 1 小时
-        in_window = (current_hour == report_hour and abs(current_minute - report_minute) <= 5
-                     and time.time() - self.last_report_time > 3600)
+        # 触发窗口：目标分钟 ±10 分钟内，且距上次生成超过 30 分钟
+        in_window = (current_hour == report_hour and abs(current_minute - report_minute) <= 10
+                     and time.time() - self.last_report_time > 1800)
         auto_trigger = in_window
         manual_trigger = self._manual_trigger.is_set()
 
@@ -174,13 +174,16 @@ class HomeGuardController:
                 })
             except (ValueError, IndexError):
                 continue
-        # 去重：同一秒同一类别只留一条
-        seen = set()
+        # 去重：同一类别 ±2 秒内的事件视为重复，取时间戳最早的
+        events.sort(key=lambda x: x['timestamp'])
         unique = []
-        for e in sorted(events, key=lambda x: x['timestamp']):
-            key = (e['class_id'], e['timestamp'])
-            if key not in seen:
-                seen.add(key)
+        for e in events:
+            duplicate = False
+            for prev in unique:
+                if prev['class_id'] == e['class_id'] and abs(prev['timestamp'] - e['timestamp']) <= 2:
+                    duplicate = True
+                    break
+            if not duplicate:
                 unique.append(e)
         return unique
 
@@ -211,7 +214,7 @@ class HomeGuardController:
         if count > 0:
             self.logger.info(f"清理过期截图: 删除 {count} 个文件")
 
-    def _cleanup_excess_screenshots(self, max_keep=400):
+    def _cleanup_excess_screenshots(self, max_keep=300):
         """当截图数量超过阈值时，按时间戳从旧到新删除，保留最近的 max_keep 张"""
         frames_dir = self.config['directories']['raw_frames']
         if not os.path.exists(frames_dir):
@@ -377,8 +380,8 @@ class HomeGuardController:
                 elif current_time - self.last_cleanup_time > 300:  # 每5分钟检查数量
                     import glob
                     frame_count = len(glob.glob(os.path.join(self.config['directories']['raw_frames'], '*.jpg')))
-                    if frame_count > 500:
-                        self._cleanup_excess_screenshots(max_keep=400)
+                    if frame_count > 300:
+                        self._cleanup_excess_screenshots(max_keep=200)
                     self.last_cleanup_time = current_time
 
                 time.sleep(0.1)
