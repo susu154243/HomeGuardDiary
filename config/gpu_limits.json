@@ -1,0 +1,42 @@
+{
+  "max_vram_usage_gb": 7.0,
+  "frame_width": 1280,
+  "frame_height": 720,
+  "inference_interval_seconds": 0.2,
+  "yolo_confidence_threshold": 0.2,
+  "detection_classes": [
+    0,
+    15,
+    24,
+    41,
+    56,
+    57,
+    60,
+    62,
+    63,
+    64,
+    66,
+    67,
+    68,
+    72,
+    73
+  ],
+  "detection_class_names": [
+    "人",
+    "猫",
+    "背包",
+    "杯子",
+    "椅子",
+    "沙发",
+    "餐桌",
+    "电视",
+    "笔记本",
+    "鼠标",
+    "键盘",
+    "手机",
+    "微波炉",
+    "冰箱",
+    "书"
+  ],
+  "zones": []
+}

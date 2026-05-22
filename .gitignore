@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# 运行时数据（隐私）
+data/
+
+# 模型文件（体积大，需单独下载）
+*.pt
+!models/.gitkeep
+
+# AI 助手本地配置
+.claude/
+
+# 日志
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# 系统
+.DS_Store
+Thumbs.db
